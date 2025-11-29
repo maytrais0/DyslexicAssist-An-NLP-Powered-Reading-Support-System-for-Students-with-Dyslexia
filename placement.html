@@ -1,0 +1,694 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1"/>
+  <title>Placement Test - AI Tutor (Auto Comprehension)</title>
+
+  <!-- Fonts -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/antijingoist/open-dyslexic/fonts/OpenDyslexic.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+  :root{
+    --bg1:#f3e8ff;
+    --bg2:#d9b3ff;
+    --bg3:#b180ff;
+    --bg4:#8c4dff;
+
+    --card: #ebe3f2;
+    --muted: #4b4b5f;
+    --accent: #7a34ff;
+    --accent-2: #6b36ff;
+    --radius: 14px;
+    --glass: rgba(255,255,255,0.92);
+
+    /* scale factors for accessible sizing */
+    --base-font-size: 18px;
+    --control-size: 16px;
+    --card-max-width: 980px;
+  }
+
+  * { box-sizing: border-box; }
+  html,body{
+    height:100%;
+    margin:0;
+    font-family: "OpenDyslexic", sans-serif !important;
+    -webkit-font-smoothing:antialiased;
+    -moz-osx-font-smoothing:grayscale;
+    background: radial-gradient(circle at 8% 8%, rgba(138,87,255,0.06), transparent 6%), linear-gradient(135deg, var(--bg1), var(--bg2) 30%, var(--bg3) 60%, var(--bg4));
+    color:#0b1020;
+  }
+
+  body {
+    font-size: var(--base-font-size);
+    line-height: 1.6;
+    letter-spacing: 0.02em;
+    word-spacing: 0.04em;
+    padding: 28px 28px 60px 28px;
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  .page { width: 94%; max-width: var(--card-max-width); position:relative; z-index:2; margin: 0 auto; }
+  .blob { position: absolute; border-radius: 50%; filter: blur(30px); opacity: 0.18; transform: translate3d(0,0,0); pointer-events: none; mix-blend-mode: screen; z-index: 0; }
+  .blob.a { width:260px; height:260px; left: -80px; top: -60px; background: radial-gradient(circle at 30% 30%, rgba(122,52,255,0.95), rgba(107,54,255,0.6)); }
+  .blob.b { width:220px; height:220px; right:-70px; top:40px; background: radial-gradient(circle at 30% 30%, rgba(140,77,255,0.9), rgba(107,54,255,0.55)); }
+  .blob.c { width:160px; height:160px; left: 50%; top:420px; background: radial-gradient(circle at 30% 30%, rgba(196,149,255,0.85), rgba(140,77,255,0.45)); transform: translateX(-50%); }
+
+  header.app-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; gap:12px; z-index:2; }
+  .brand { display:flex; align-items:center; gap:12px; }
+  .brand .logo { width:56px; height:56px; border-radius:12px; background: linear-gradient(135deg,var(--accent),var(--accent-2)); display:flex; align-items:center; justify-content:center; color:white; font-weight:800; font-size:18px; box-shadow: 0 10px 26px rgba(111,0,255,0.12); }
+  .brand h1 { font-size: calc(var(--base-font-size) * 1.12); margin:0; color:#07031b; }
+  .brand p { margin:0; font-size:14px; color:var(--muted); }
+
+  .progress { display:flex; align-items:center; gap:14px; margin: 8px 0 14px; position:relative; padding: 14px; background: var(--glass); border-radius: 12px; border: 1px solid rgba(11,16,32,0.04); }
+  .progress .step { display:flex; flex-direction:column; align-items:center; gap:8px; width:100px; text-align:center; font-size:14px; color:var(--muted); }
+  .progress .step .dot { width:18px; height:18px; border-radius:50%; background:#fff; border:2px solid rgba(11,16,32,0.06); box-shadow: 0 8px 16px rgba(11,16,32,0.04); }
+  .progress .step.active { color: var(--accent-2); font-weight:800; }
+  .progress .step.active .dot { background: linear-gradient(90deg,var(--accent),var(--accent-2)); border-color: transparent; transform: scale(1.12); }
+
+  .progress .bar { position:absolute; height:6px; left:58px; right:58px; top:34px; background: rgba(11,16,32,0.04); border-radius:3px; z-index:-1; }
+  .progress .bar-fill { position:absolute; height:6px; left:58px; top:34px; background: linear-gradient(90deg,var(--accent),var(--accent-2)); border-radius:3px; width:0%; transition: width .28s ease; z-index:-1; }
+
+  .main-grid { display:grid; grid-template-columns: 1fr; gap:14px; z-index:2; }
+
+  .card { background: linear-gradient(180deg, rgba(255,255,255,0.98), rgba(255,255,255,0.96)); border-radius: var(--radius); padding:18px 22px; box-shadow: 0 18px 36px rgba(10,12,30,0.09); border: 1px solid rgba(120,80,255,0.06); }
+
+  .intro { display:flex; gap:18px; align-items:center; }
+  .intro .text h2{ margin:0; font-size: calc(var(--base-font-size) * 1.55); }
+  .intro .text p { margin:8px 0 0; color:var(--muted); font-size:15px; }
+
+  .controls { margin-top:12px; display:flex; gap:12px; flex-wrap:wrap; }
+
+  .btn { display:inline-flex; align-items:center; gap:10px; background: linear-gradient(90deg,var(--accent),var(--accent-2)); color:white; padding:12px 16px; border-radius:12px; border:none; font-weight:800; font-size:16px; cursor:pointer; box-shadow:0 10px 26px rgba(122,52,255,0.12); transition: transform .08s ease, box-shadow .08s ease; }
+  .btn.secondary{ background:transparent; color:var(--muted); border:1px solid rgba(11,16,32,0.06); box-shadow:none; font-weight:700; }
+  .btn.small { padding:8px 10px; font-size:14px; border-radius:10px; }
+  .btn:focus { outline: 3px solid rgba(122,52,255,0.14); outline-offset: 2px; }
+
+  .section-title{ font-weight:800; margin:0 0 12px; color:#120726; font-size: calc(var(--base-font-size) * 1.35); }
+
+  .mcq-opts { display:flex; flex-wrap:wrap; gap:12px; margin-top:12px; }
+  .opt-btn { background:#fff; border:1px solid rgba(16,24,40,0.06); padding:12px 16px; border-radius:12px; cursor:pointer; font-weight:800; font-size:15px; transition: box-shadow .12s, transform .12s; min-width:90px; }
+  .opt-btn:hover{ transform:translateY(-3px); box-shadow:0 10px 22px rgba(13,18,30,0.06); }
+  .opt-btn.correct { border-color: #2ec27e; background: linear-gradient(180deg,#f0fff6,#e8fff0); }
+  .opt-btn.wrong { border-color: #ff6b6b; background: linear-gradient(180deg,#fff5f5,#fff0f0); }
+
+  .meta { color:var(--muted); font-size:15px; margin-top:6px; }
+
+  .reading-paragraph{ background: linear-gradient(180deg,#fff,#fffbff); border-radius:12px; padding:18px; border:1px solid rgba(160,120,255,0.06); box-shadow: inset 0 1px 0 rgba(0,0,0,0.02); font-size:18px; }
+
+  .controls-row{ display:flex; gap:12px; margin-top:12px; flex-wrap:wrap; }
+
+  .comp-qa { display:flex; flex-direction:column; gap:12px; margin-top:12px; }
+  .comp-qa .q { padding:12px; border-radius:12px; border:1px solid rgba(0,0,0,0.04); background:#fff; font-size:16px; }
+
+  .rapid-box { padding:14px; border-radius:12px; background:#fff; border:1px solid rgba(0,0,0,0.04); }
+
+  .summary { font-size:18px; line-height:1.6; color:#0b1030; }
+  .summary h3{ color:var(--accent-2); margin-top:8px; font-size:20px; }
+
+  .hidden { display:none; }
+
+  /* Progress Report modal */
+  .modal-backdrop { position:fixed; left:0; top:0; right:0; bottom:0; background: rgba(6,6,10,0.48); display:flex; align-items:center; justify-content:center; z-index:9999; padding:20px; }
+  .modal { width:100%; max-width:820px; background:white; border-radius:14px; padding:18px; box-shadow:0 30px 60px rgba(6,8,22,0.45); max-height:90vh; overflow:auto; }
+  .modal .modal-header { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-bottom:12px; }
+  .modal .modal-body { font-size:15px; color:#111; }
+  .modal .modal-footer { display:flex; gap:8px; margin-top:12px; justify-content:flex-end; }
+
+  @media (max-width:1100px){ .page { width: 96%; } .progress .step { width:96px; font-size:13px; } }
+  @media (max-width:720px){ body { padding:12px; } .page { width: 100%; } .progress { overflow-x:auto; padding-bottom:6px; gap:12px; } .blob.a { display:none; } .card { padding:14px; } .reading-paragraph { font-size:16px; } .btn { padding:10px 12px; font-size:15px; } }
+  </style>
+
+</head>
+<body>
+  <!-- floating blobs -->
+  <div class="blob a" aria-hidden="true"></div>
+  <div class="blob b" aria-hidden="true"></div>
+  <div class="blob c" aria-hidden="true"></div>
+
+  <div class="page" role="main" aria-label="Placement test container">
+    <header class="app-header" aria-hidden="false">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">AI</div>
+        <div>
+          <h1>Placement Test (AI Tutor)</h1>
+          <p style="margin-top:6px;color:var(--muted)">This is a placement/leveling test for the tutor modules. It is <strong>not</strong> a diagnostic instrument.</p>
+        </div>
+      </div>
+
+      <div style="text-align:right;">
+        <div style="font-weight:700;color:#0b1030">Student</div>
+        <div style="font-size:13px;color:var(--muted)">Session progress is saved locally</div>
+      </div>
+    </header>
+
+    <!-- progress bar -->
+    <div class="progress card" aria-hidden="false" style="padding:12px 18px;">
+      <div class="bar"></div>
+      <div class="bar-fill" id="barFill"></div>
+
+      <div class="step" id="step-0"><div class="dot" aria-hidden="true"></div><div>Age</div></div>
+      <div class="step" id="step-1"><div class="dot" aria-hidden="true"></div><div>MCQ</div></div>
+      <div class="step" id="step-2"><div class="dot" aria-hidden="true"></div><div>Reading</div></div>
+      <div class="step" id="step-3"><div class="dot" aria-hidden="true"></div><div>Comprehension</div></div>
+      <div class="step" id="step-4"><div class="dot" aria-hidden="true"></div><div>Rapid</div></div>
+      <div class="step" id="step-5"><div class="dot" aria-hidden="true"></div><div>Summary</div></div>
+    </div>
+
+    <main class="main-grid" aria-live="polite">
+
+      <!-- Age selection card -->
+      <section id="card-age" class="card" aria-labelledby="age-title">
+        <div style="display:flex; align-items:center; justify-content:space-between; gap:12px;">
+          <div>
+            <h2 id="age-title" class="section-title">Choose age group</h2>
+            <div class="meta">Pick the correct age band for the student — we'll adapt difficulty accordingly.</div>
+          </div>
+        </div>
+
+        <div class="controls" style="margin-top:14px;">
+          <button class="btn" onclick="selectAge('6-8')">6–8 years</button>
+          <button class="btn" onclick="selectAge('9-13')">9–13 years</button>
+        </div>
+      </section>
+
+      <!-- Main interactive area -->
+      <section id="card-main" class="card hidden" aria-hidden="true">
+        <!-- MCQ area -->
+        <div id="mcq-area">
+          <h3 class="section-title">Section: Language / Word Tasks</h3>
+          <div id="mcq-content" style="min-height:120px"></div>
+          <div style="margin-top:12px;">
+            <button class="btn secondary" id="mcq-next" onclick="mcqNext()">Next</button>
+          </div>
+        </div>
+
+        <!-- Reading area -->
+        <div id="reading-area" class="hidden" style="margin-top:18px;">
+          <h3 class="section-title">Timed Reading</h3>
+          <div class="reading-paragraph" id="paragraph"></div>
+
+          <div class="controls-row">
+            <button class="btn" id="start-read" onclick="startRead()">Start Reading</button>
+            <button class="btn secondary" id="stop-read" onclick="stopRead()" disabled>Stop</button>
+            <div id="read-result" class="meta hidden" aria-live="polite"></div>
+          </div>
+
+          <div style="margin-top:12px;">
+            <button class="btn secondary" onclick="goto('comprehension-area')">Next: Comprehension</button>
+          </div>
+        </div>
+
+        <!-- Comprehension area -->
+        <div id="comprehension-area" class="hidden" style="margin-top:18px;">
+          <h3 class="section-title">Comprehension</h3>
+          <div id="comp-content" class="comp-qa"></div>
+          <div style="margin-top:12px;">
+            <button class="btn" onclick="finishComprehension()">Submit Comprehension</button>
+          </div>
+        </div>
+
+        <!-- Rapid naming -->
+        <div id="rapid-area" class="hidden" style="margin-top:18px;">
+          <h3 class="section-title">Rapid Naming (typing)</h3>
+          <div id="rapid-content">
+            <p class="meta">This is a typing proxy for rapid naming. Type each word shown and press Enter.</p>
+          </div>
+          <div style="margin-top:12px;">
+            <button class="btn" onclick="startRapid()">Start Rapid Task</button>
+          </div>
+        </div>
+
+        <!-- Summary -->
+        <div id="summary-area" class="hidden" style="margin-top:18px;">
+          <h3 class="section-title">Summary & Level</h3>
+
+          <!-- ONLY Assigned Level is shown here (no detailed metrics, no CSV) -->
+          <div id="summary-content" class="summary" aria-live="polite" style="padding:14px 6px;">
+            <!-- populated by showSummary() -->
+          </div>
+
+          <div style="margin-top:12px; display:flex; gap:10px; align-items:center;">
+            <!-- Progress Report button opens modal with full results + CSV -->
+            <button class="btn" id="openProgressBtn" onclick="openProgressReport()">Progress Report</button>
+
+            <!-- Keep restart and dashboard (optional) -->
+            <button class="btn secondary" onclick="resetTest()">Restart</button>
+            <button class="btn" style="margin-left:auto;" onclick="goToDashboard()">Go to Dashboard</button>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Progress Report modal (hidden by default) -->
+  <div id="progressModal" class="hidden" aria-hidden="true">
+    <div class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="progressTitle">
+      <div class="modal" role="document">
+        <div class="modal-header">
+          <div>
+            <h2 id="progressTitle" style="margin:0;font-size:20px;font-weight:800;color:var(--accent-2)">Progress Report</h2>
+            <div style="font-size:13px;color:var(--muted)">Final session metrics and CSV download</div>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn secondary small" onclick="closeProgressReport()">Close</button>
+          </div>
+        </div>
+
+        <div class="modal-body" id="progressBody">
+          <!-- content filled dynamically -->
+          <p class="meta">Loading...</p>
+        </div>
+
+        <div class="modal-footer">
+          <button class="btn" onclick="downloadCSV()">Download Session CSV</button>
+          <button class="btn secondary" onclick="closeProgressReport()">Done</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+/* ------------- Data (same as original) ------------- */
+const BANK = {
+  "6-8": [
+    {type:"text_options", q:"Which word rhymes with 'cat'?", options:["bat","dog","cup","sun"], ans:"bat"},
+    {type:"text_options", q:"Which word starts with the same sound as 'ball'?", options:["pen","bat","cup","dog"], ans:"bat"},
+    {type:"audio_options", q:"Choose the option that ends with the sound 'g' (listen).", audio:["pen","dog","sun"], ansIndex:2},
+    {type:"listen_spell", q:"Listen to the word and choose its correct spelling.", word:"bed", options:["deb","bed","bde","bde"], ans:"bed"},
+    {type:"listen_spell", q:"Listen and choose the correct spelling.", word:"pencil", options:["pencel","pencil","pencal","pensil"], ans:"pencil"},
+    {type:"listen_spell", q:"Listen and choose the correct spelling.", word:"apple", options:["aple","apple","appel","appl"], ans:"apple"},
+    {type:"text_options", q:"The cat sat on the mat. Where is the cat?", options:["on the mat","under the bed","on the tree","in the box"], ans:"on the mat"},
+    {type:"text_options", q:"The sun is hot. What is hot?", options:["the moon","the sun","the rain","the cloud"], ans:"the sun"},
+    {type:"text_options", q:"The boy kicked the ball. What did he do?", options:["threw","kicked","caught","held"], ans:"kicked"}
+  ],
+  "9-13": [
+    {type:"text_options", q:"Which word rhymes with 'light'?", options:["night","leaf","book","pen"], ans:"night"},
+    {type:"text_options", q:"Which word starts with the same sound as 'dog'?", options:["cat","bat","door","fish"], ans:"door"},
+    {type:"audio_options", q:"Choose which option ends with the sound 't' (listen).", audio:["go","run","hat"], ansIndex:3},
+    {type:"listen_spell", q:"Listen to the word and choose the correct spelling.", word:"beautiful", options:["beautifull","bautiful","beautiful","beatiful"], ans:"beautiful"},
+    {type:"listen_spell", q:"Listen and choose the correct spelling.", word:"receive", options:["recieve","receive","receeve","recive"], ans:"receive"},
+    {type:"listen_spell", q:"Listen and choose the correct spelling.", word:"because", options:["becuase","because","beacause","becaus"], ans:"because"},
+    {type:"text_options", q:"'He kicked the bucket.' What does it mean?", options:["He played football","He was tired","He died","He fell down"], ans:"He died"},
+    {type:"text_options", q:"Maria helps others. What is Maria like?", options:["Lazy","Kind","Rude","Careless"], ans:"Kind"},
+    {type:"text_options", q:"Sky darkened; thunder rumbled. What will happen next?", options:["It will rain","It is summer","It is sunny","It is snowing"], ans:"It will rain"}
+  ]
+};
+
+const PAR = {
+  "6-8":"Tom walked to the small park. He saw a bird by the pond. He gave the bird some seeds and smiled.",
+  "9-13":"Lena rode her bicycle to the library after school. She borrowed a book about space and read about planets, stars, and how astronauts train for missions."
+};
+
+const RAPID = {
+  "6-8":["and","the","is","dog","cat","bike","house","park"],
+  "9-13":["and","the","is","time","school","friend","happy","about"]
+};
+
+/* ------------- State ------------- */
+let ageGroup=null;
+let mcqIndex=0;
+let mcqResponses=[];
+let readStart=0, readEnd=0, readWords=0;
+let compResponses=[];
+let rapidResults=[];
+let sessionData={};
+
+/* ------------- Progress UI ------------- */
+const STEP_IDS = ['step-0','step-1','step-2','step-3','step-4','step-5'];
+function setProgress(stepIndex){
+  stepIndex = Math.max(0, Math.min(5, stepIndex));
+  STEP_IDS.forEach((id,i)=>{
+    const el = document.getElementById(id);
+    if(!el) return;
+    if(i === stepIndex) el.classList.add('active'); else el.classList.remove('active');
+  });
+  const pct = (stepIndex / (STEP_IDS.length-1)) * 100;
+  const fill = document.getElementById('barFill');
+  if(fill) fill.style.width = pct + '%';
+}
+
+/* ------------- Helpers (speech) ------------- */
+function speak(text){
+  if(!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+/* ------------- UI Flow Functions ------------- */
+function selectAge(g){
+  ageGroup = g;
+  document.getElementById('card-age').classList.add('hidden');
+  document.getElementById('card-main').classList.remove('hidden');
+  mcqIndex = 0; mcqResponses = [];
+  renderMCQ();
+  document.getElementById('paragraph').innerText = PAR[ageGroup] || '';
+  document.getElementById('mcq-area').classList.remove('hidden');
+  document.getElementById('reading-area').classList.add('hidden');
+  document.getElementById('comprehension-area').classList.add('hidden');
+  document.getElementById('rapid-area').classList.add('hidden');
+  document.getElementById('summary-area').classList.add('hidden');
+  setProgress(1); // MCQ step
+}
+
+function renderMCQ(){
+  const list = BANK[ageGroup];
+  const container = document.getElementById('mcq-content');
+  container.innerHTML = '';
+  if(!list || mcqIndex >= list.length){
+    document.getElementById('mcq-area').classList.add('hidden');
+    document.getElementById('reading-area').classList.remove('hidden');
+    setProgress(2); // Reading
+    return;
+  }
+  const item = list[mcqIndex];
+
+  const qdiv = document.createElement('div');
+  qdiv.innerHTML = `<p style="margin:0 0 6px;"><strong>${item.q}</strong></p>`;
+  container.appendChild(qdiv);
+
+  if(item.type === 'text_options'){
+    const opts = document.createElement('div'); opts.className='mcq-opts';
+    item.options.forEach((opt,i)=>{
+      const b = document.createElement('button'); b.className='opt-btn';
+      b.textContent = `${i+1}. ${opt}`;
+      b.onclick = () => {
+        const correct = (opt === item.ans);
+        mcqResponses.push({type:'text', q:item.q, selected:opt, correct});
+        b.classList.add(correct? 'correct':'wrong');
+        setTimeout(()=>{ mcqIndex++; renderMCQ(); }, 350);
+      };
+      opts.appendChild(b);
+    });
+    container.appendChild(opts);
+  } else if(item.type === 'listen_spell'){
+    const el = document.createElement('div');
+    el.innerHTML = `<p style="margin:6px 0 8px;"><em>The word will be spoken — choose the correct spelling.</em></p>`;
+    const play = document.createElement('button'); play.className='btn secondary small'; play.textContent='🔊 Play word';
+    play.onclick = ()=> speak(item.word);
+    el.appendChild(play);
+    const opts = document.createElement('div'); opts.className='mcq-opts';
+    item.options.forEach((opt,i)=>{
+      const b = document.createElement('button'); b.className='opt-btn'; b.textContent = `${i+1}. ${opt}`;
+      b.onclick = ()=>{
+        const correct = (opt === item.ans);
+        mcqResponses.push({type:'listen_spell', word:item.word, selected:opt, correct});
+        b.classList.add(correct? 'correct':'wrong');
+        setTimeout(()=>{ mcqIndex++; renderMCQ(); }, 350);
+      };
+      opts.appendChild(b);
+    });
+    el.appendChild(opts);
+    container.appendChild(el);
+  } else if(item.type === 'audio_options'){
+    const el = document.createElement('div');
+    el.innerHTML = `<p style="margin:6px 0 8px;"><em>Listen to each option; choose the correct one.</em></p>`;
+    item.audio.forEach((w,i)=>{
+      const wrapper = document.createElement('div'); wrapper.style.marginBottom='8px';
+      const play = document.createElement('button'); play.className='btn secondary small'; play.textContent=`🔊 Play Option ${i+1}`;
+      play.onclick = ()=> speak(w);
+      const choose = document.createElement('button'); choose.className='opt-btn'; choose.textContent = `Choose ${i+1}`;
+      choose.onclick = ()=>{
+        const correct = (i+1 === item.ansIndex);
+        mcqResponses.push({type:'audio_options', selectedIndex:i+1, correct});
+        choose.classList.add(correct? 'correct':'wrong');
+        setTimeout(()=>{ mcqIndex++; renderMCQ(); }, 350);
+      };
+      wrapper.appendChild(play); wrapper.appendChild(choose);
+      el.appendChild(wrapper);
+    });
+    container.appendChild(el);
+  }
+}
+
+function mcqNext(){ renderMCQ(); }
+
+/* Reading */
+function startRead(){
+  readStart = performance.now();
+  document.getElementById('start-read').disabled = true;
+  document.getElementById('stop-read').disabled = false;
+  setProgress(2); // ensure reading active
+}
+function stopRead(){
+  readEnd = performance.now();
+  document.getElementById('start-read').disabled = false;
+  document.getElementById('stop-read').disabled = true;
+  const elapsed = (readEnd - readStart)/1000.0;
+  const words = (PAR[ageGroup]||'').split(/\s+/).filter(Boolean).length;
+  const wpm = (words/elapsed)*60.0;
+  readWords = words;
+  const el = document.getElementById('read-result');
+  el.classList.remove('hidden');
+  el.textContent = `Time: ${elapsed.toFixed(1)} s — Words: ${words} — WPM: ${wpm.toFixed(1)}`;
+}
+
+/* navigate to sections */
+function goto(id){
+  ['reading-area','comprehension-area','rapid-area'].forEach(x=> document.getElementById(x).classList.add('hidden'));
+  document.getElementById(id).classList.remove('hidden');
+  if(id==='comprehension-area'){ renderComprehension(); setProgress(3); }
+  if(id==='rapid-area'){ renderRapid(); setProgress(4); }
+}
+
+/* Comprehension */
+function renderComprehension(){
+  const container = document.getElementById('comp-content');
+  container.innerHTML = '';
+  const qs = (ageGroup==='6-8') ? [
+    {q:"Where did Tom go?", opts:["To the park","To the shop","To school","To the zoo"], ans:"To the park"},
+    {q:"What did Tom give the bird?", opts:["Seeds","Bread","Water","A toy"], ans:"Seeds"},
+    {q:"How did Tom feel?", opts:["Sad","Angry","Happy","Tired"], ans:"Happy"}
+  ] : [
+    {q:"Where did Lena go after school?", opts:["Market","Library","Home","Park"], ans:"Library"},
+    {q:"What did she read about?", opts:["Animals","Planets","Cooking","Sports"], ans:"Planets"},
+    {q:"What did she borrow?", opts:["A ball","A book","A pen","A map"], ans:"A book"}
+  ];
+  compResponses = new Array(qs.length);
+  qs.forEach((it,idx)=>{
+    const d = document.createElement('div'); d.className='q';
+    d.innerHTML = `<p style="margin:0 0 6px;"><strong>Q${idx+1}:</strong> ${it.q}</p>`;
+    const ops = document.createElement('div'); ops.style.marginTop='8px';
+    it.opts.forEach((o,i)=>{
+      const btn = document.createElement('button'); btn.className='opt-btn';
+      btn.textContent = `${i+1}. ${o}`;
+      btn.onclick = ()=>{
+        compResponses[idx] = {selected:o, correct:(o===it.ans)};
+        d.style.opacity = 0.6;
+      };
+      ops.appendChild(btn);
+    });
+    d.appendChild(ops);
+    container.appendChild(d);
+  });
+}
+function finishComprehension(){
+  const answered = compResponses.filter(x=>x!==undefined);
+  const correctCount = answered.filter(x=>x.correct).length;
+  const total = compResponses.length;
+  const score = total>0 ? (correctCount/total)*100 : 0;
+  sessionData.compScore = score;
+  document.getElementById('comprehension-area').classList.add('hidden');
+  document.getElementById('rapid-area').classList.remove('hidden');
+  renderRapid();
+  setProgress(4);
+}
+
+/* Rapid naming (typing proxy) */
+function renderRapid(){
+  document.getElementById('rapid-content').innerHTML = `<p class="meta">Words will appear; type them quickly and press Enter.</p><div id="rapid-box" class="rapid-box" style="margin-top:8px;"></div>`;
+}
+let rapidIndex=0, rapidStart=0, rapidTimes=[];
+function startRapid(){
+  rapidIndex=0; rapidTimes=[]; rapidResults=[];
+  setProgress(4);
+  showRapidWord();
+}
+function showRapidWord(){
+  const words = RAPID[ageGroup];
+  if(rapidIndex >= words.length){
+    const avg = rapidTimes.length ? rapidTimes.reduce((a,b)=>a+b,0)/rapidTimes.length : 0;
+    const acc = rapidResults.length ? (rapidResults.filter(x=>x.correct).length/rapidResults.length*100) : 0;
+    sessionData.rapidAvg = avg;
+    sessionData.rapidAcc = acc;
+    const mcqCorrect = mcqResponses.filter(x=>x.correct).length;
+    sessionData.mcqAcc = mcqResponses.length ? (mcqCorrect/mcqResponses.length*100) : 0;
+    const rt = document.getElementById('read-result').textContent || '';
+    const m = rt.match(/WPM:\s*([\d.]+)/);
+    sessionData.wpm = m ? parseFloat(m[1]) : 0;
+    showSummary();
+    return;
+  }
+  const w = RAPID[ageGroup][rapidIndex];
+  const box = document.getElementById('rapid-box');
+  box.innerHTML = `<div style="display:flex;gap:8px;align-items:center"><div style="font-weight:700;font-size:18px;">${w}</div><input id="rapid-input" placeholder="Type the word" style="flex:1;padding:8px;border-radius:8px;border:1px solid #ddd"></div>`;
+  const input = document.getElementById('rapid-input');
+  input.focus();
+  rapidStart = performance.now();
+  input.onkeydown = (e)=>{ if(e.key === 'Enter'){ recordRapid(input.value); } };
+}
+function recordRapid(val){
+  const t = (performance.now() - rapidStart)/1000.0;
+  const w = RAPID[ageGroup][rapidIndex];
+  rapidTimes.push(t);
+  rapidResults.push({word:w, typed:val, correct:(val.trim().toLowerCase()===w.toLowerCase()), time:t});
+  rapidIndex++;
+  showRapidWord();
+}
+
+/* Summary & level assignment */
+/* NOTE: modified to display ONLY Assigned Level in end-of-eval screen.
+   Detailed metrics moved to Progress Report modal accessible via the 'Progress Report' button. */
+function showSummary(){
+  if(sessionData.mcqAcc === undefined){
+    const mcqCorrect = mcqResponses.filter(x=>x.correct).length;
+    sessionData.mcqAcc = mcqResponses.length ? (mcqCorrect/mcqResponses.length*100) : 0;
+  }
+  const compScore = sessionData.compScore || 0;
+  const wpm = sessionData.wpm || 0;
+  const rapidAcc = sessionData.rapidAcc || 0;
+
+  let wpmNorm = 0;
+  if(ageGroup==='6-8'){ wpmNorm = Math.max(0, Math.min(100, (wpm-20)/(90-20)*100)); }
+  else { wpmNorm = Math.max(0, Math.min(100, (wpm-40)/(150-40)*100)); }
+
+  const languageComp = (compScore + sessionData.mcqAcc)/2;
+  const composite = 0.40*wpmNorm + 0.40*languageComp + 0.20*rapidAcc;
+
+  let assigned=1, label="";
+  if(composite<55){ assigned=1; label="Beginner (High support)"; }
+  else if(composite<75){ assigned=2; label="Developing (Scaffolded)"; }
+  else { assigned=3; label="Independent"; }
+
+  // persist minimal fields
+  sessionData.age = ageGroup; sessionData.wpmNorm = wpmNorm; sessionData.composite = composite; sessionData.assigned = assigned;
+
+  // *** Only Assigned Level shown here (no CSV, no extra metrics) ***
+  const html = `
+    <div style="padding:12px;border-radius:10px;background:linear-gradient(180deg,#fff,#faf8ff);border:1px solid rgba(11,16,32,0.04);display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <div style="font-size:14px;color:var(--muted)">Assigned Level</div>
+      <div style="font-size:22px;font-weight:900;color:var(--accent-2)">Level ${assigned}</div>
+      <div style="font-size:16px;font-weight:700;color:#222">${label}</div>
+    </div>
+  `;
+  document.getElementById('summary-content').innerHTML = html;
+  document.getElementById('summary-area').classList.remove('hidden');
+  setProgress(5);
+
+  // save level & session in localStorage
+  try {
+    localStorage.setItem('placement_level', String(assigned));
+    localStorage.setItem('placement_session', JSON.stringify(sessionData));
+  } catch(e){ console.warn("localStorage write failed", e); }
+}
+
+/* Progress Report modal functions */
+function openProgressReport(){
+  // fill modal body with full report using sessionData
+  const s = sessionData || {};
+  // ensure some fallback values
+  const age = s.age || ageGroup || 'N/A';
+  const mcq = (typeof s.mcqAcc !== 'undefined') ? s.mcqAcc.toFixed(1) + '%' : 'N/A';
+  const comp = (typeof s.compScore !== 'undefined') ? s.compScore.toFixed(1) + '%' : 'N/A';
+  const wpm = (typeof s.wpm !== 'undefined') ? s.wpm.toFixed(1) : 'N/A';
+  const wpmNorm = (typeof s.wpmNorm !== 'undefined') ? s.wpmNorm.toFixed(1) : 'N/A';
+  const rapidAvg = (typeof s.rapidAvg !== 'undefined' && s.rapidAvg !== null) ? s.rapidAvg.toFixed(3) : 'N/A';
+  const rapidAcc = (typeof s.rapidAcc !== 'undefined') ? (s.rapidAcc.toFixed ? s.rapidAcc.toFixed(1)+'%' : s.rapidAcc) : 'N/A';
+  const composite = (typeof s.composite !== 'undefined') ? s.composite.toFixed(1) : 'N/A';
+  const assigned = (typeof s.assigned !== 'undefined') ? s.assigned : 'N/A';
+  const label = (assigned===1) ? 'Beginner (High support)' : (assigned===2 ? 'Developing (Scaffolded)' : (assigned===3 ? 'Independent' : ''));
+
+  const bodyHtml = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+      <div style="background:#fbfbff;padding:12px;border-radius:10px;border:1px solid rgba(11,16,32,0.04)">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Age group</div>
+        <div style="font-weight:800">${age}</div>
+      </div>
+      <div style="background:#fbfbff;padding:12px;border-radius:10px;border:1px solid rgba(11,16,32,0.04)">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Assigned Level</div>
+        <div style="font-weight:800">Level ${assigned} — ${label}</div>
+      </div>
+
+      <div style="background:#fff;padding:12px;border-radius:10px;border:1px solid rgba(11,16,32,0.04)">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">MCQ accuracy</div>
+        <div style="font-weight:700">${mcq}</div>
+      </div>
+      <div style="background:#fff;padding:12px;border-radius:10px;border:1px solid rgba(11,16,32,0.04)">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Comprehension</div>
+        <div style="font-weight:700">${comp}</div>
+      </div>
+
+      <div style="background:#fff;padding:12px;border-radius:10px;border:1px solid rgba(11,16,32,0.04)">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Reading WPM</div>
+        <div style="font-weight:700">${wpm} (normalized ${wpmNorm})</div>
+      </div>
+      <div style="background:#fff;padding:12px;border-radius:10px;border:1px solid rgba(11,16,32,0.04)">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Rapid naming</div>
+        <div style="font-weight:700">avg ${rapidAvg}s — acc ${rapidAcc}</div>
+      </div>
+
+      <div style="grid-column: 1 / -1; background:linear-gradient(90deg,#fff6ff,#f7f3ff); padding:12px;border-radius:10px;border:1px solid rgba(11,16,32,0.04)">
+        <div style="font-size:13px;color:var(--muted);margin-bottom:6px">Composite</div>
+        <div style="font-weight:800;font-size:18px">${composite}</div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById('progressBody').innerHTML = bodyHtml;
+  // show modal
+  const modal = document.getElementById('progressModal');
+  if(modal){
+    modal.classList.remove('hidden');
+    modal.setAttribute('aria-hidden','false');
+  }
+}
+
+function closeProgressReport(){
+  const modal = document.getElementById('progressModal');
+  if(modal){
+    modal.classList.add('hidden');
+    modal.setAttribute('aria-hidden','true');
+  }
+}
+
+/* CSV download helper (unchanged logic but used only from Progress Report now) */
+function downloadCSV(){
+  const s = sessionData || {};
+  const rows = [
+    ['age','mcqAcc','compScore','wpm','wpmNorm','rapidAvg','rapidAcc','composite','assigned'],
+    [s.age||'',''+(s.mcqAcc||0),''+(s.compScore||0),''+(s.wpm||0),''+(s.wpmNorm||0),''+(s.rapidAvg||''),''+(s.rapidAcc||''),''+(s.composite||0),''+(s.assigned||'')]
+  ];
+  const csv = rows.map(r=> r.map(c=> `"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n');
+  const blob = new Blob([csv], {type:'text/csv'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'placement_session.csv'; document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* reset & redirect helpers */
+function resetTest(){ location.reload(); }
+function goToDashboard(){
+  try {
+    const assigned = (typeof sessionData.assigned !== 'undefined') ? sessionData.assigned : (sessionData.assigned = 1);
+    localStorage.setItem('placement_level', String(assigned));
+    localStorage.setItem('placement_session', JSON.stringify(sessionData));
+  } catch(e){
+    console.warn("Could not write placement to localStorage:", e);
+  }
+  window.location.href = 'final.html';
+}
+
+document.addEventListener('DOMContentLoaded', ()=> {
+  setProgress(0); // Age step
+});
+</script>
+</body>
+</html>
